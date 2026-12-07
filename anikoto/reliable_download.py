@@ -54,6 +54,11 @@ def download_hls(url, options, destination, connections=4, adaptive=True):
     if destination.exists():
         logging.error("Output already exists; completeness cannot be verified: %s", destination)
         return False
+    missing = [tool for tool in ("ffmpeg", "ffprobe") if shutil.which(tool) is None]
+    if missing:
+        logging.error("Missing required media tools: %s. Install FFmpeg and make sure both ffmpeg and ffprobe are on PATH.",
+                      ", ".join(missing))
+        return False
     destination.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=".anikoto-", dir=destination.parent))
     interrupted = False

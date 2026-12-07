@@ -12,7 +12,7 @@ import sys
 import tempfile
 import threading
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from anikoto.anikoto import main, subtitles
 from anikoto.reliable_download import download_hls, validate_mp4
@@ -207,6 +207,22 @@ class ReliableDownloadTests(unittest.TestCase):
         self.assertEqual(session.calls, 1)
         self.assertEqual((Path(self.outputs.name) / "Fixture" /
                           "Fixture E1 Episode.en.vtt").read_bytes(), b"WEBVTT\n")
+
+    def test_disabled_subtitles_do_not_make_requests(self):
+        session = Mock()
+        args = Namespace(subtitles=False, subtitle_lang="English", path=self.outputs.name)
+        subtitles({"tracks": [{"label": "English", "kind": "captions", "file": "x"}]},
+                  session, args, "Fixture", 1, "Episode")
+        session.get.assert_not_called()
+
+    def test_missing_media_tools_fails_before_downloading(self):
+        with patch("anikoto.reliable_download.shutil.which", return_value=None), \
+             patch("anikoto.reliable_download.yt_dlp.YoutubeDL") as downloader, \
+             self.assertLogs(level="ERROR") as logs:
+            self.assertFalse(self.download())
+        downloader.assert_not_called()
+        self.assertIn("ffmpeg, ffprobe", " ".join(logs.output))
+        self.assertFalse(self.output.exists())
 
     def test_cli_version_matches_distribution(self):
         with patch.object(sys, "argv", ["anikoto", "--version"]), \

@@ -440,6 +440,8 @@ def download(url, referer, path, anime, title, number,args):
 
         
 def subtitles(response, session, args, anime, number, title):
+    if not getattr(args, 'subtitles', True):
+        return
     anime = clean_name(anime)
     if isinstance(response, dict) and isinstance(response.get('tracks'), list):
         for track in response['tracks']:
@@ -511,6 +513,7 @@ def main():
     parser.add_argument("--no-adaptive-concurrency", dest="adaptive_concurrency", action="store_false",
                         help="Do not retry failed HLS downloads with fewer connections")
     parser.add_argument("--subtitles", "-ss", action="store_true",default=True, help="Download Subs")
+    parser.add_argument("--no-subtitles", dest="subtitles", action="store_false", help="Do not download subtitles")
     parser.add_argument("--list", action="store_true",default=False, help="List Episodes")
     parser.add_argument("--last", action="store_true",default=False, help="Only Download Last Episode")
     parser.add_argument("--subtitle-lang", "-sl",metavar="LANG",default="English",help="Subtitle language to download (matches track label, e.g. English, Spanish, Arabic)")

@@ -49,6 +49,9 @@ anikoto "https://anikoto.tv/watch/bottom-tier-character-tomozaki-2nd-stage-0et8i
 Default Audio is Dub 
 Subs for sub/dub will be downloaded by default
 
+Use `--no-subtitles` to skip subtitle downloads, or `--subtitle-lang English`
+to choose which subtitle track to download.
+
 ## HLS download reliability
 
 The yt-dlp downloader uses four fragment connections by default. Use
@@ -56,7 +59,9 @@ The yt-dlp downloader uses four fragment connections by default. Use
 retries from fresh temporary state with fewer connections unless
 `--no-adaptive-concurrency` is set. Missing fragments cause failure instead of
 being silently skipped. An MP4 is published only after a full media decode
-check. Existing output files are preserved and reported as unverified; move
+check, which can take extra time after the download finishes. To try a faster
+transfer on a stable connection, use `--connections 10`; results depend on the
+server and network. Existing output files are preserved and reported as unverified; move
 one aside yourself before requesting a fresh download. An interrupted run
 retains its `.anikoto-*` work directory for inspection.
 
@@ -91,6 +96,7 @@ options:
   --downloader, -d {yt-dlp,N_m3u8DL-RE,ffmpeg}
                         Downloader
   --subtitles, -ss      Download Subs
+  --no-subtitles        Do not download subtitles
   --list                List Episodes
   --last                Only Download Last Episode
   --subtitle-lang, -sl LANG
